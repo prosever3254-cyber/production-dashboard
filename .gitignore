@@ -1,0 +1,26 @@
+# 원본 데이터는 공개하지 않는다
+데이터/
+*.xlsx
+*.xls
+*.csv
+
+# 비밀값
+.env
+.env.*
+*.key
+*.pem
+secrets*
+credentials*
+
+# 파이썬
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# 편집기·OS
+.vscode/
+.idea/
+.claude/settings.local.json
+Thumbs.db
+desktop.ini

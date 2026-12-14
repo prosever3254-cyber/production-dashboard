@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>생산·품질 일일 현황 2026-11-24</title>
+<style>
+:root {
+  --page:#f9f9f9; --surface:#ffffff; --ink:#191919; --ink2:#666666; --grid:#e7e7e7; --axis:#c2c2c2;
+  --border:rgba(11,11,11,.10); --bar:#2370cd; --crit:#dc3c3d; --crit-ink:#b42324; --crit-bg:#fdeeee;
+  --warn:#fbb315; --warn-bg:#fff6e0; --warn-ink:#7a5200;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page:#0b0b0b; --surface:#191919; --ink:#efefef; --ink2:#9c9c9c; --grid:#303030; --axis:#474747;
+    --border:rgba(255,255,255,.10); --bar:#519ced; --crit:#dc3c3d; --crit-ink:#ff8a8a; --crit-bg:#3a1a1a;
+    --warn-bg:#3a2e10; --warn-ink:#fbd36b;
+  }
+}
+* { box-sizing:border-box; }
+body { margin:0; background:var(--page); color:var(--ink);
+  font-family:system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif; line-height:1.5; }
+main { max-width:1100px; margin:0 auto; padding:24px 16px 48px; }
+h1 { font-size:1.5rem; margin:0 0 4px; }
+h2 { font-size:1.1rem; margin:0 0 12px; }
+.meta { color:var(--ink2); font-size:.9rem; margin:0 0 20px; }
+.notice { background:var(--warn-bg); color:var(--warn-ink); border:1px solid var(--warn); border-radius:8px;
+  padding:10px 14px; margin:0 0 20px; font-weight:600; }
+.cards { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin-bottom:20px; }
+.card, section { background:var(--surface); border:1px solid var(--border); border-radius:10px; }
+.card { padding:14px 16px; }
+.cardbad { border-color:var(--crit); }
+.clabel { color:var(--ink2); font-size:.85rem; }
+.cval { font-size:1.9rem; font-weight:700; margin:2px 0; }
+.cardbad .cval { color:var(--crit-ink); }
+.cardbad .cval::after { content:" ⚠"; font-size:1.1rem; }
+.csub { color:var(--ink2); font-size:.8rem; }
+section { padding:16px; margin-bottom:20px; min-width:0; }
+.charts { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px; }
+.charts section { margin:0; }
+.chart { width:100%; height:auto; display:block; font-size:13px; }
+.chart .grid { stroke:var(--grid); stroke-width:1; }
+.chart .tick { fill:var(--ink2); font-size:11px; font-variant-numeric:tabular-nums; }
+.chart .cat { fill:var(--ink); }
+.chart .val { fill:var(--ink); font-variant-numeric:tabular-nums; }
+.chart .badtxt { fill:var(--crit-ink); font-weight:700; }
+.chart .bar { fill:var(--bar); }
+.chart .bad .bar { fill:var(--crit); }
+.chart .hit { fill:transparent; }
+.chart .mark:hover .bar { opacity:.8; }
+.chart .ref { stroke:var(--ink); stroke-width:1.5; stroke-dasharray:4 3; }
+.chart .reflab { fill:var(--ink2); font-size:11px; }
+.tw { overflow-x:auto; }
+table { border-collapse:collapse; width:100%; font-size:.9rem; }
+th, td { padding:8px 10px; border-bottom:1px solid var(--grid); text-align:left; white-space:nowrap; }
+thead th { color:var(--ink2); font-weight:600; border-bottom:1px solid var(--axis); }
+td.num { text-align:right; font-variant-numeric:tabular-nums; }
+td.tbad { color:var(--crit-ink); font-weight:700; background:var(--crit-bg); }
+tr.tot th, tr.tot td { font-weight:700; border-top:1px solid var(--axis); }
+.issues table { font-size:.85rem; }
+.issues td:last-child, .breach td:last-child { white-space:normal; min-width:16em; }
+.issues td:first-child { white-space:nowrap; font-weight:700; color:var(--warn-ink); }
+.issues tbody tr { background:var(--warn-bg); }
+.issues h2::before, .breach h2::before { content:"⚠ "; }
+.breach tbody tr { background:var(--crit-bg); }
+.empty { color:var(--ink2); margin:0; }
+.note { color:var(--ink2); font-size:.8rem; }
+@media (max-width:760px) {
+  .cards { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .charts { grid-template-columns:minmax(0,1fr); }
+  .cval { font-size:1.5rem; }
+}
+</style>
+</head>
+<body>
+<main>
+<h1>생산·품질 일일 현황</h1>
+<p class="meta">기준일 <strong>2026-11-24</strong> · 생성 2026-12-14 13:40 · 열연 1~3라인</p>
+<p class="notice">⚠ 데이터 확인 필요 6건 — 해당 로트는 오류로 보고 아래 수치에서 제외했습니다 (맨 아래 목록 참조).</p>
+<div class="cards"><div class="card"><div class="clabel">전체 생산량</div><div class="cval">309.3톤</div><div class="csub">계획 319.9톤 · 집계 로트 13개</div></div><div class="card cardbad"><div class="clabel">달성률</div><div class="cval">96.7%</div><div class="csub">목표 97%</div></div><div class="card"><div class="clabel">합격률</div><div class="cval">100.0%</div><div class="csub">목표 97%</div></div><div class="card"><div class="clabel">불량률</div><div class="cval">2.29%</div><div class="csub">관리한계 5% · 불량중량÷생산량</div></div></div>
+
+<section>
+<h2>라인별 현황</h2>
+<div class="tw"><table>
+<thead><tr><th>라인</th><th>로트</th><th>계획량(톤)</th><th>생산량(톤)</th><th>달성률</th><th>합격/검사</th><th>합격률</th><th>불량중량(톤)</th><th>불량률</th><th>비가동(분)</th><th>제외 로트</th></tr></thead>
+<tbody><tr><th scope=row>열연1라인</th><td class=num>4</td><td class=num>100.5</td><td class=num>98.2</td><td class="num">97.7%</td><td class=num>4/4</td><td class="num">100.0%</td><td class=num>0.99</td><td class="num">1.01%</td><td class=num>0</td><td class=num>2</td></tr><tr><th scope=row>열연2라인</th><td class=num>5</td><td class=num>125.1</td><td class=num>119.5</td><td class="num tbad">95.5% ⚠</td><td class=num>5/5</td><td class="num">100.0%</td><td class=num>6.09</td><td class="num tbad">5.09% ⚠</td><td class=num>126</td><td class=num>1</td></tr><tr><th scope=row>열연3라인</th><td class=num>4</td><td class=num>94.3</td><td class=num>91.5</td><td class="num">97.1%</td><td class=num>4/4</td><td class="num">100.0%</td><td class=num>0.00</td><td class="num">0.00%</td><td class=num>150</td><td class=num>2</td></tr><tr class=tot><th scope=row>전체</th><td class=num>13</td><td class=num>319.9</td><td class=num>309.3</td><td class=num>96.7%</td><td class=num>13/13</td><td class=num>100.0%</td><td class=num>7.08</td><td class=num>2.29%</td><td class=num>276</td><td class=num>5</td></tr></tbody>
+</table></div>
+</section>
+
+<div class="charts">
+<section><h2>라인별 달성률</h2><svg viewBox="0 0 560 190" role="img" aria-label="라인별 달성률" class="chart">
+<line class="grid" x1="84.0" x2="84.0" y1="22" y2="164"/>
+<text class="tick" x="84.0" y="180" text-anchor="middle">0%</text>
+<line class="grid" x1="165.4" x2="165.4" y1="22" y2="164"/>
+<text class="tick" x="165.4" y="180" text-anchor="middle">25%</text>
+<line class="grid" x1="246.8" x2="246.8" y1="22" y2="164"/>
+<text class="tick" x="246.8" y="180" text-anchor="middle">50%</text>
+<line class="grid" x1="328.3" x2="328.3" y1="22" y2="164"/>
+<text class="tick" x="328.3" y="180" text-anchor="middle">75%</text>
+<line class="grid" x1="409.7" x2="409.7" y1="22" y2="164"/>
+<text class="tick" x="409.7" y="180" text-anchor="middle">100%</text>
+<text class="cat" x="74" y="44.0" text-anchor="end">열연1라인</text>
+<g class="mark"><title>열연1라인: 97.7%</title><rect class="hit" x="84" y="20" width="476" height="38"/><path class="bar" d="M84,28 H398.2608695652174 Q402.2608695652174,28 402.2608695652174,32 V46 Q402.2608695652174,50 398.2608695652174,50 H84 Z"/></g>
+<text class="val" x="408.2608695652174" y="44.0">97.7%</text>
+<text class="cat" x="74" y="88.0" text-anchor="end">열연2라인</text>
+<g class="mark bad"><title>열연2라인: 95.5% — 기준 이탈</title><rect class="hit" x="84" y="64" width="476" height="38"/><path class="bar" d="M84,72 H391.18109563119157 Q395.18109563119157,72 395.18109563119157,76 V90 Q395.18109563119157,94 391.18109563119157,94 H84 Z"/></g>
+<text class="val badtxt" x="401.18109563119157" y="88.0">95.5%  ⚠ 이탈</text>
+<text class="cat" x="74" y="132.0" text-anchor="end">열연3라인</text>
+<g class="mark"><title>열연3라인: 97.1%</title><rect class="hit" x="84" y="108" width="476" height="38"/><path class="bar" d="M84,116 H396.1151902000299 Q400.1151902000299,116 400.1151902000299,120 V134 Q400.1151902000299,138 396.1151902000299,138 H84 Z"/></g>
+<text class="val" x="406.1151902000299" y="132.0">97.1%</text>
+<line class="ref" x1="399.9" x2="399.9" y1="18" y2="164"/>
+<text class="reflab" x="399.9" y="14" text-anchor="middle">목표 97%</text>
+</svg></section>
+<section><h2>라인별 불량률</h2><svg viewBox="0 0 560 190" role="img" aria-label="라인별 불량률" class="chart">
+<line class="grid" x1="84.0" x2="84.0" y1="22" y2="164"/>
+<text class="tick" x="84.0" y="180" text-anchor="middle">0%</text>
+<line class="grid" x1="208.9" x2="208.9" y1="22" y2="164"/>
+<text class="tick" x="208.9" y="180" text-anchor="middle">2%</text>
+<line class="grid" x1="333.9" x2="333.9" y1="22" y2="164"/>
+<text class="tick" x="333.9" y="180" text-anchor="middle">4%</text>
+<text class="cat" x="74" y="44.0" text-anchor="end">열연1라인</text>
+<g class="mark"><title>열연1라인: 1.01%</title><rect class="hit" x="84" y="20" width="476" height="38"/><path class="bar" d="M84,28 H142.96835610588673 Q146.96835610588673,28 146.96835610588673,32 V46 Q146.96835610588673,50 142.96835610588673,50 H84 Z"/></g>
+<text class="val" x="152.96835610588673" y="44.0">1.01%</text>
+<text class="cat" x="74" y="88.0" text-anchor="end">열연2라인</text>
+<g class="mark bad"><title>열연2라인: 5.09% — 기준 이탈</title><rect class="hit" x="84" y="64" width="476" height="38"/><path class="bar" d="M84,72 H398.2608695652174 Q402.2608695652174,72 402.2608695652174,76 V90 Q402.2608695652174,94 398.2608695652174,94 H84 Z"/></g>
+<text class="val badtxt" x="408.2608695652174" y="88.0">5.09%  ⚠ 이탈</text>
+<text class="cat" x="74" y="132.0" text-anchor="end">열연3라인</text>
+<g class="mark"><title>열연3라인: 0.00%</title><rect class="hit" x="84" y="108" width="476" height="38"/><path class="bar" d="M84,116 H84.5 Q85,116 85,116.5 V137.5 Q85,138 84.5,138 H84 Z"/></g>
+<text class="val" x="91" y="132.0">0.00%</text>
+<line class="ref" x1="396.3" x2="396.3" y1="18" y2="164"/>
+<text class="reflab" x="396.3" y="14" text-anchor="middle">한계 5%</text>
+</svg></section>
+</div>
+<div style="height:20px"></div>
+
+<section class="breach">
+<h2>관리기준 이탈 (3건)</h2>
+<div class="tw"><table><thead><tr><th>라인</th><th>로트</th><th>항목</th><th>내용</th></tr></thead><tbody><tr><td>열연2라인</td><td></td><td>달성률</td><td>95.5% (목표 97% 미달)</td></tr><tr><td>열연2라인</td><td></td><td>불량률</td><td>5.09% (한계 5% 초과)</td></tr><tr><td>열연3라인</td><td>HR2611-0431</td><td>비가동 사유 누락</td><td>비가동 150분인데 사유 빈칸 (120분 이상은 필수)</td></tr></tbody></table></div>
+</section>
+
+<section class="issues">
+<h2>데이터 확인 필요 (6건)</h2>
+<div class="tw"><table><thead><tr><th>처리</th><th>구분</th><th>파일</th><th>로트</th><th>라인</th><th>내용</th></tr></thead><tbody><tr><td>오류 · 집계 제외</td><td>생산량 빈칸</td><td>생산실적</td><td>HR2611-0416</td><td>열연1라인</td><td>엑셀 417행 생산량 빈칸 (계획 22.8톤)</td></tr><tr><td>오류 · 집계 제외</td><td>달성률 150% 초과</td><td>생산실적</td><td>HR2611-0415</td><td>열연1라인</td><td>엑셀 416행 생산량 24,070.0톤 / 계획 24.7톤 = 97,449.4%</td></tr><tr><td>오류 · 집계 제외</td><td>로트 중복</td><td>생산실적</td><td>HR2611-0427</td><td>열연3라인</td><td>엑셀 428, 434행에 같은 로트 2번 기록</td></tr><tr><td>오류 · 집계 제외</td><td>판정·규격 불일치</td><td>품질검사</td><td>HR2611-0422</td><td>열연2라인</td><td>판정 &#x27;합격&#x27; / 실측두께 7.87mm (목표 7.5 ±0.25), 인장강도 514.4MPa (410~550)</td></tr><tr><td>오류 · 집계 제외</td><td>검사 기록 없음</td><td>품질검사</td><td>HR2611-0432</td><td>열연3라인</td><td>검사결과 시트에 이 로트가 없음</td></tr><tr><td>오류 · 집계 제외</td><td>생산실적에 없는 로트</td><td>불량이력</td><td>HR2611-1420</td><td>열연1라인</td><td>2026-11-24 15:20 에지크랙 0.85톤</td></tr></tbody></table></div>
+<p class="note">원본 값은 고치지 않았습니다. 이 로트들은 생산량·달성률·합격률·불량률 계산에서 모두 제외됩니다.</p>
+</section>
+
+<p class="note">합격률 = 기준일 생산 로트 중 합격 ÷ 검사 로트(검사일이 다음 날이어도 포함) · 불량률 = 기준일 생산 로트의 불량중량 ÷ 생산량(불량 발생일이 다음 날이어도 포함) · 관리기준: 관리기준.xlsx</p>
+</main>
+</body>
+</html>
