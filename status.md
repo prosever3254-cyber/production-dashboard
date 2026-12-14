@@ -7,9 +7,9 @@
 | 1. 데이터 열 확인 | ✅ 완료 | 결과는 prd.md 3·5절, 결정은 plan.md "결정 사항" |
 | 2. 집계 | ✅ 완료 | 기본안 확인됨, 확인 필요 6건은 로트 전체 제외로 변경 |
 | 3. HTML 생성 | 🟡 생성 완료, 화면 확인 대기 | docs/index.html, 외부 참조 0개 |
-| 4. 검산 | ⬜ 대기 | |
-| 5. git 초기화와 첫 커밋 | ⬜ 대기 | 확인 질문 6 답변 필요 |
-| 6. GitHub Pages 공개 | ⬜ 대기 | 확인 질문 7 답변 필요 |
+| 4. 검산 | ✅ 완료 | `도구/check_dashboard.py` 11개 항목 전부 일치 |
+| 5. git 초기화와 첫 커밋 | ✅ 완료 | 커밋 cab86c6, https://github.com/prosever3254-cyber/production-dashboard (public) |
+| 6. GitHub Pages 공개 | ⬜ 대기 | 저장소는 준비됨, Pages 설정(main /docs) 남음 |
 
 ## 지금까지 한 일
 - 2026-12-14: 데이터/ 5개 파일 구조 확인(읽기만 함). prd.md, plan.md, status.md, CLAUDE.md 작성
@@ -28,9 +28,17 @@
   - 외부 참조(http, src=, link, @import) 0개 확인
   - Edge 헤드리스로 1200px·390px 화면 캡처 확인 → 표 줄바꿈과 좁은 화면 넘침을 고침
 
+- 2026-12-14: GitHub 준비 — git 2.56.0, gh 2.106.1 확인, 사용자가 gh auth login 완료 (계정 prosever3254-cyber)
+  - .gitignore 작성, .env·키 파일 없음, 비밀값 패턴(AIza, sk-, ghp_, password, 비밀번호, api_key, token) 0건
+  - 사용자 확인: 데이터/ 는 가상 데이터, 저장소 production-dashboard 공개
+  - 첫 커밋 후 gh repo create 로 push, 원격 파일 7개 확인 (데이터/ 없음)
+
+- 2026-12-14: 4단계 검산 — `도구/check_dashboard.py` 작성 (pandas·make_dashboard 코드 없이 openpyxl 로 셀을 직접 읽어 재계산)
+  - 대조 항목: 기준일, 카드 4개, 라인별 표 4행 × 11칸, 관리기준 이탈 3건, 확인 필요 6건과 로트 목록, 외부 참조 0개 → **전부 일치**
+  - 참고: plan 순서상 push 전이었으나 사용자 요청으로 push 를 먼저 함
+
 ## 다음 할 일
-- 3단계 화면 확인받기 → 4단계 검산 (원본에서 독립적으로 다시 계산해 HTML 숫자와 대조)
+- 6단계 GitHub Pages 설정 (main 브랜치 /docs) 후 공개 URL 확인
 
 ## 열린 질문
-- 6. 데이터/ 가 가상 데이터인지 (5단계 전)
-- 7. GitHub 저장소 이름·계정·public 여부 (6단계 전)
+- 없음
