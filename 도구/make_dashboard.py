@@ -7,6 +7,7 @@
   생산·검사·불량 집계에서는 로트 전체를 제외한다 (오류로 제외).
 """
 import html
+import json
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -112,6 +113,9 @@ def aggregate(day, prod, qc, spec, defect, std):
             "불량률(%)": bad / out * 100 if out else None,
             "비가동(분)": int(u["비가동(분)"].sum()),
             "제외로트": len(set(d.loc[d["라인"] == line, "로트번호"]) & bad_lots),
+            # 툴팁용: (불량유형, 건수, 중량) — 중량 큰 순
+            "불량유형": sorted(((t, len(g), g["불량중량(톤)"].sum()) for t, g in fl.groupby("불량유형")),
+                           key=lambda x: -x[2]),
         })
     lines = pd.DataFrame(rows)
 
@@ -162,8 +166,9 @@ def fmt(v, nd=1, unit=""):
     return f"{v:,.{nd}f}{unit}"
 
 
-def bar_chart(title, items, ref, ref_label, bad_if, nd, unit):
-    """가로 막대그래프(인라인 SVG). items=[(라인, 값)], ref=기준선 값."""
+def bar_chart(title, items, ref, ref_label, bad_if, nd, unit, tip_prefix):
+    """가로 막대그래프(인라인 SVG). items=[(라인, 값)], ref=기준선 값.
+    각 막대는 data-tip="{tip_prefix}:{라인}" 으로 툴팁 데이터(JSON)와 연결된다."""
     W, row_h, left, right, top = 560, 44, 84, 110, 28
     H = top + row_h * len(items) + 30
     vals = [v for _, v in items if v is not None]
@@ -192,8 +197,9 @@ def bar_chart(title, items, ref, ref_label, bad_if, nd, unit):
         # 기준선 쪽(왼쪽)은 각지게, 데이터 끝(오른쪽)만 둥글게
         path = (f"M{left},{y} H{left + w - r} Q{left + w},{y} {left + w},{y + r} "
                 f"V{y + bh - r} Q{left + w},{y + bh} {left + w - r},{y + bh} H{left} Z")
-        out.append(f'<g class="mark{" bad" if bad else ""}"><title>{E(name)}: {fmt(v, nd, unit)}'
-                   f'{" — 기준 이탈" if bad else ""}</title>'
+        summary = f'{name} {title.replace("라인별 ", "")} {fmt(v, nd, unit)}{" — 기준 이탈" if bad else ""}'
+        out.append(f'<g class="mark{" bad" if bad else ""}" tabindex="0" data-tip="{E(tip_prefix)}:{E(name)}"'
+                   f' aria-label="{E(summary)}"><title>{E(summary)}</title>'
                    f'<rect class="hit" x="{left}" y="{y - 8}" width="{pw + right}" height="{bh + 16}"/>'
                    f'<path class="bar" d="{path}"/></g>')
         label = fmt(v, nd, unit) + ("  ⚠ 이탈" if bad else "")
@@ -212,6 +218,108 @@ def _nice_step(vmax):
         if raw <= m * mag:
             return m * mag
     return 10 * mag
+
+
+def tip_data(L, s):
+    """막대 툴팁 내용. 숫자·문구는 모두 여기(파이썬)서 계산·서식화하고 JS 는 표시만 한다.
+    rows 항목: [이름, 값] 또는 [이름, 값, 1] (1 = 들여쓴 하위 항목)."""
+    tips = {}
+    for _, r in L.iterrows():
+        line, b = r["라인"], s.loc[r["라인"]]
+        rate, tgt = r["달성률(%)"], b["목표달성률(%)"]
+        if rate is not None and not pd.isna(rate):
+            bad = rate < tgt
+            tips[f"rate:{line}"] = dict(
+                head=f"{line} · 달성률", value=fmt(rate, 1, "%"), bad=bool(bad),
+                status="⚠ 목표 미달" if bad else "목표 달성",
+                rows=[["목표 대비", f"{rate - tgt:+.1f}%p (목표 {tgt}%)"],
+                      ["생산량 / 계획량", f"{fmt(r['생산량(톤)'], 1)}톤 / {fmt(r['계획량(톤)'], 1)}톤"],
+                      ["계획 대비", f"{r['생산량(톤)'] - r['계획량(톤)']:+,.1f}톤"],
+                      ["집계 로트", f"{r['로트수']}개 (오류 제외 {r['제외로트']}개)"]])
+        dr, lim = r["불량률(%)"], b["불량률관리한계(%)"]
+        if dr is not None and not pd.isna(dr):
+            bad = dr > lim
+            rows = [["한계 대비", f"{dr - lim:+.2f}%p (한계 {lim}%)"],
+                    ["불량중량 / 생산량", f"{fmt(r['불량중량(톤)'], 2)}톤 / {fmt(r['생산량(톤)'], 1)}톤"],
+                    ["불량 건수", f"{r['불량건수']}건"]]
+            rows += [[t, f"{n}건 · {w:,.2f}톤", 1] for t, n, w in r["불량유형"]]
+            tips[f"def:{line}"] = dict(
+                head=f"{line} · 불량률", value=fmt(dr, 2, "%"), bad=bool(bad),
+                status="⚠ 관리한계 초과" if bad else "관리한계 이내", rows=rows)
+    # </script> 로 끝나지 않도록 '</' 를 이스케이프
+    return json.dumps(tips, ensure_ascii=False).replace("</", "<\\/")
+
+
+# 툴팁 표시 스크립트 (외부 라이브러리 없음, 수치 계산 없음)
+TIP_JS = r"""
+(function () {
+  var src = document.getElementById('tipdata');
+  if (!src) return;
+  var data = JSON.parse(src.textContent);
+  var tip = document.createElement('div');
+  tip.className = 'tip';
+  tip.setAttribute('role', 'tooltip');
+  tip.id = 'chart-tip';
+  tip.hidden = true;
+  document.body.appendChild(tip);
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;   // 문구는 textContent 로만 넣는다
+    return e;
+  }
+  function fill(d) {
+    tip.textContent = '';
+    tip.appendChild(el('div', 'tv', d.value));
+    tip.appendChild(el('div', 'th', d.head));
+    tip.appendChild(el('div', 'ts' + (d.bad ? ' tsbad' : ''), d.status));
+    var dl = el('dl');
+    d.rows.forEach(function (r) {
+      dl.appendChild(el('dt', r[2] ? 'sub' : '', r[0]));
+      dl.appendChild(el('dd', r[2] ? 'sub' : '', r[1]));
+    });
+    tip.appendChild(dl);
+  }
+  function place(x, y) {
+    var pad = 14, w = tip.offsetWidth, h = tip.offsetHeight;
+    var left = x + pad, top = y + pad;
+    if (left + w > innerWidth - 8) left = x - w - pad;
+    if (top + h > innerHeight - 8) top = y - h - pad;
+    tip.style.left = Math.max(8, left) + 'px';
+    tip.style.top = Math.max(8, top) + 'px';
+  }
+  var cur = null;
+  function show(g, x, y) {
+    var d = data[g.getAttribute('data-tip')];
+    if (!d) return;
+    if (cur !== g) { fill(d); cur = g; }
+    tip.hidden = false;
+    place(x, y);
+  }
+  function hide() { tip.hidden = true; cur = null; }
+
+  document.querySelectorAll('.chart [data-tip]').forEach(function (g) {
+    var t = g.querySelector('title');
+    if (t) t.remove();                       // 브라우저 기본 툴팁과 겹치지 않게
+    g.setAttribute('aria-describedby', 'chart-tip');
+    function at(e) { show(g, e.clientX, e.clientY); }
+    g.addEventListener('pointermove', at);
+    g.addEventListener('pointerdown', at);
+    g.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') hide(); });
+    g.addEventListener('focus', function () {
+      var r = g.querySelector('.bar').getBoundingClientRect();
+      show(g, r.right, r.top);
+    });
+    g.addEventListener('blur', hide);
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') hide(); });
+  document.addEventListener('pointerdown', function (e) {
+    if (!e.target.closest || !e.target.closest('.chart [data-tip]')) hide();
+  });
+  addEventListener('scroll', hide, { passive: true });
+})();
+"""
 
 
 def render(res):
@@ -264,10 +372,11 @@ def render(res):
 
     chart_rate = bar_chart("라인별 달성률", list(zip(L["라인"], L["달성률(%)"])),
                            tgt_rate if tgt_rate is not None else 0, f"목표 {tgt_rate}%",
-                           lambda v: tgt_rate is not None and v < tgt_rate, 1, "%")
+                           lambda v: tgt_rate is not None and v < tgt_rate, 1, "%", "rate")
     chart_def = bar_chart("라인별 불량률", list(zip(L["라인"], L["불량률(%)"])),
                           lim_def if lim_def is not None else 0, f"한계 {lim_def}%",
-                          lambda v: lim_def is not None and v > lim_def, 2, "%")
+                          lambda v: lim_def is not None and v > lim_def, 2, "%", "def")
+    tips = tip_data(L, s)
 
     def table(df, cols, empty):
         if df.empty:
@@ -332,7 +441,24 @@ section {{ padding:16px; margin-bottom:20px; min-width:0; }}
 .chart .bar {{ fill:var(--bar); }}
 .chart .bad .bar {{ fill:var(--crit); }}
 .chart .hit {{ fill:transparent; }}
-.chart .mark:hover .bar {{ opacity:.8; }}
+.chart .mark {{ cursor:pointer; outline:none; }}
+.chart .mark:hover .bar, .chart .mark:focus .bar {{ opacity:.85; stroke:var(--ink); stroke-width:1.5; }}
+.chart .mark:focus-visible .hit {{ fill:var(--grid); }}
+.tip {{ position:fixed; z-index:10; pointer-events:none; min-width:210px; max-width:290px;
+  background:var(--surface); color:var(--ink); border:1px solid var(--axis); border-radius:8px;
+  box-shadow:0 6px 20px rgba(0,0,0,.18); padding:10px 12px; font-size:.82rem; line-height:1.4; }}
+.tip .tv {{ font-size:1.35rem; font-weight:700; font-variant-numeric:tabular-nums; }}
+.tip .th {{ color:var(--ink2); margin-bottom:4px; }}
+.tip .ts {{ font-weight:600; margin-bottom:6px; }}
+.tip .tsbad {{ color:var(--crit-ink); }}
+.tip dl {{ display:grid; grid-template-columns:auto auto; gap:3px 12px; margin:0;
+  border-top:1px solid var(--grid); padding-top:6px; }}
+.tip dt {{ color:var(--ink2); }}
+.tip dd {{ margin:0; text-align:right; font-variant-numeric:tabular-nums; }}
+.tip .sub {{ font-size:.78rem; }}
+.tip dt.sub {{ padding-left:10px; }}
+.tip dt.sub::before {{ content:"· "; }}
+.hint {{ color:var(--ink2); font-size:.8rem; margin:-6px 0 8px; }}
 .chart .ref {{ stroke:var(--ink); stroke-width:1.5; stroke-dasharray:4 3; }}
 .chart .reflab {{ fill:var(--ink2); font-size:11px; }}
 .tw {{ overflow-x:auto; }}
@@ -373,8 +499,8 @@ tr.tot th, tr.tot td {{ font-weight:700; border-top:1px solid var(--axis); }}
 </section>
 
 <div class="charts">
-<section><h2>라인별 달성률</h2>{chart_rate}</section>
-<section><h2>라인별 불량률</h2>{chart_def}</section>
+<section><h2>라인별 달성률</h2><p class="hint">막대에 마우스를 올리거나 Tab 키로 이동하면 상세가 보입니다.</p>{chart_rate}</section>
+<section><h2>라인별 불량률</h2><p class="hint">막대에 마우스를 올리거나 Tab 키로 이동하면 상세가 보입니다.</p>{chart_def}</section>
 </div>
 <div style="height:20px"></div>
 
@@ -391,6 +517,8 @@ tr.tot th, tr.tot td {{ font-weight:700; border-top:1px solid var(--axis); }}
 
 <p class="note">합격률 = 기준일 생산 로트 중 합격 ÷ 검사 로트(검사일이 다음 날이어도 포함) · 불량률 = 기준일 생산 로트의 불량중량 ÷ 생산량(불량 발생일이 다음 날이어도 포함) · 관리기준: 관리기준.xlsx</p>
 </main>
+<script type="application/json" id="tipdata">{tips}</script>
+<script>{TIP_JS}</script>
 </body>
 </html>
 """

@@ -5,6 +5,7 @@
 make_dashboard.py 의 코드를 쓰지 않는다 (pandas 대신 openpyxl 로 셀을 직접 읽음).
 데이터/ 는 읽기만 한다.
 """
+import json
 import re
 import sys
 from collections import Counter, defaultdict
@@ -81,9 +82,13 @@ def main():
         a["q"] += 1
         a["ok"] += qc[lot]["판정"] == "합격"
     line_of = {r["로트번호"]: r["라인"] for r in prod}
+    types = defaultdict(lambda: defaultdict(lambda: [0, 0.0]))  # 라인 → 유형 → [건수, 중량]
     for f in defects:
         if f["로트번호"] in used:
-            agg[line_of[f["로트번호"]]]["defw"] += f["불량중량(톤)"]
+            ln = line_of[f["로트번호"]]
+            agg[ln]["defw"] += f["불량중량(톤)"]
+            types[ln][f["불량유형"]][0] += 1
+            types[ln][f["불량유형"]][1] += f["불량중량(톤)"]
 
     expected_rows = []
     T = dict(n=0, plan=0.0, out=0.0, q=0, ok=0, defw=0.0, down=0)
@@ -142,8 +147,33 @@ def main():
     check("관리기준 이탈 건수", n_breach, n_breach_html)
     check("데이터 확인 필요 건수", n_issue_expected, n_issue_html)
     check("확인 필요 로트 목록", sorted(bad | {f['로트번호'] for f in orphans}), sorted(lots_listed))
-    ext = re.findall(r"https?://|\ssrc=|<link|@import|<script", h, re.I)
-    check("외부 참조/스크립트 0개", 0, len(ext))
+
+    # ---- 툴팁 데이터 대조
+    tips = json.loads(re.search(r'<script type="application/json" id="tipdata">(.*?)</script>', h, re.S)
+                      .group(1).replace("<\\/", "</"))
+    for line in sorted(std):
+        a, s = agg[line], std[line]
+        rate, dr = a["out"] / a["plan"] * 100, a["defw"] / a["out"] * 100
+        tr, td = tips[f"rate:{line}"], tips[f"def:{line}"]
+        rr, dd = dict((x[0], x[1]) for x in tr["rows"]), dict((x[0], x[1]) for x in td["rows"])
+        check(f"툴팁 {line} 달성률",
+              [f"{rate:.1f}%", f"{rate - s['목표달성률(%)']:+.1f}%p (목표 {s['목표달성률(%)']}%)",
+               f"{a['out']:,.1f}톤 / {a['plan']:,.1f}톤", f"{a['out'] - a['plan']:+,.1f}톤",
+               f"{a['n']}개 (오류 제외 {excl[line]}개)", rate < s["목표달성률(%)"]],
+              [tr["value"], rr["목표 대비"], rr["생산량 / 계획량"], rr["계획 대비"], rr["집계 로트"], tr["bad"]])
+        exp_types = sorted([t, f"{n}건 · {w:,.2f}톤"] for t, (n, w) in types[line].items())
+        got_types = sorted([x[0], x[1]] for x in td["rows"] if len(x) > 2)
+        check(f"툴팁 {line} 불량률",
+              [f"{dr:.2f}%", f"{dr - s['불량률관리한계(%)']:+.2f}%p (한계 {s['불량률관리한계(%)']}%)",
+               f"{a['defw']:,.2f}톤 / {a['out']:,.1f}톤", f"{sum(n for n, _ in types[line].values())}건",
+               exp_types, dr > s["불량률관리한계(%)"]],
+              [td["value"], dd["한계 대비"], dd["불량중량 / 생산량"], dd["불량 건수"], got_types, td["bad"]])
+
+    # 외부 참조 금지 (인라인 스크립트는 허용, src 로 불러오는 스크립트는 금지)
+    ext = re.findall(r"https?://|\ssrc=|<link|@import|<script[^>]*\bsrc", h, re.I)
+    check("외부 참조 0개", 0, len(ext))
+    check("인라인 스크립트에 수치 계산 없음(툴팁 표시만)", False,
+          bool(re.search(r"<script>(?:(?!</script>).)*?(toFixed|parseFloat|Number\()", h, re.S)))
     print(f"\n결과: {'전부 일치' if not fails else f'불일치 {fails}건'}")
     sys.exit(1 if fails else 0)
 

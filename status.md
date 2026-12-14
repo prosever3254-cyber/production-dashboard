@@ -9,7 +9,8 @@
 | 3. HTML 생성 | 🟡 생성 완료, 화면 확인 대기 | docs/index.html, 외부 참조 0개 |
 | 4. 검산 | ✅ 완료 | `도구/check_dashboard.py` 11개 항목 전부 일치 |
 | 5. git 초기화와 첫 커밋 | ✅ 완료 | 커밋 cab86c6, https://github.com/prosever3254-cyber/production-dashboard (public) |
-| 6. GitHub Pages 공개 | ⬜ 대기 | 저장소는 준비됨, Pages 설정(main /docs) 남음 |
+| 6. GitHub Pages 공개 | ✅ 완료 | https://prosever3254-cyber.github.io/production-dashboard/ |
+| 7. 막대 상세 툴팁 | ✅ 완료 | 검산 20개 항목 일치, Pages 반영 |
 
 ## 지금까지 한 일
 - 2026-12-14: 데이터/ 5개 파일 구조 확인(읽기만 함). prd.md, plan.md, status.md, CLAUDE.md 작성
@@ -37,8 +38,17 @@
   - 대조 항목: 기준일, 카드 4개, 라인별 표 4행 × 11칸, 관리기준 이탈 3건, 확인 필요 6건과 로트 목록, 외부 참조 0개 → **전부 일치**
   - 참고: plan 순서상 push 전이었으나 사용자 요청으로 push 를 먼저 함
 
+- 2026-12-14: 6단계 — Pages 켬 (main 브랜치 /docs), 빌드 완료, HTTP 200
+  - 공개본을 내려받아 비교: 커밋된 docs/index.html 과 바이트 동일 (로컬 파일과는 줄바꿈 CRLF/LF 차이만 있음)
+
+- 2026-12-14: 7단계 막대 상세 툴팁 (사용자 선택: 툴팁만)
+  - 달성률·불량률 막대에 마우스 올림/탭/Tab 초점 시 툴팁: 목표·한계 대비 %p, 생산량/계획량, 계획 대비 톤, 집계·제외 로트, 불량유형별 건수·중량
+  - 툴팁 내용은 파이썬이 계산·서식화한 JSON, 인라인 JS 는 표시만 (textContent, 외부 링크 없음). JS 없이도 SVG·표로 모든 값 확인 가능
+  - check_dashboard.py 확장: 툴팁 수치 6개 항목 추가 대조, 인라인 스크립트 허용·외부 src 금지 → 20개 항목 전부 일치
+  - Edge 헤드리스로 라이트·다크 모드 툴팁 화면 확인
+
 ## 다음 할 일
-- 6단계 GitHub Pages 설정 (main 브랜치 /docs) 후 공개 URL 확인
+- 계획한 단계 모두 완료. 다른 기준일로 갱신하려면: make_dashboard.py 실행 → check_dashboard.py 검산 → 커밋·push
 
 ## 열린 질문
 - 없음

@@ -47,7 +47,24 @@ section { padding:16px; margin-bottom:20px; min-width:0; }
 .chart .bar { fill:var(--bar); }
 .chart .bad .bar { fill:var(--crit); }
 .chart .hit { fill:transparent; }
-.chart .mark:hover .bar { opacity:.8; }
+.chart .mark { cursor:pointer; outline:none; }
+.chart .mark:hover .bar, .chart .mark:focus .bar { opacity:.85; stroke:var(--ink); stroke-width:1.5; }
+.chart .mark:focus-visible .hit { fill:var(--grid); }
+.tip { position:fixed; z-index:10; pointer-events:none; min-width:210px; max-width:290px;
+  background:var(--surface); color:var(--ink); border:1px solid var(--axis); border-radius:8px;
+  box-shadow:0 6px 20px rgba(0,0,0,.18); padding:10px 12px; font-size:.82rem; line-height:1.4; }
+.tip .tv { font-size:1.35rem; font-weight:700; font-variant-numeric:tabular-nums; }
+.tip .th { color:var(--ink2); margin-bottom:4px; }
+.tip .ts { font-weight:600; margin-bottom:6px; }
+.tip .tsbad { color:var(--crit-ink); }
+.tip dl { display:grid; grid-template-columns:auto auto; gap:3px 12px; margin:0;
+  border-top:1px solid var(--grid); padding-top:6px; }
+.tip dt { color:var(--ink2); }
+.tip dd { margin:0; text-align:right; font-variant-numeric:tabular-nums; }
+.tip .sub { font-size:.78rem; }
+.tip dt.sub { padding-left:10px; }
+.tip dt.sub::before { content:"· "; }
+.hint { color:var(--ink2); font-size:.8rem; margin:-6px 0 8px; }
 .chart .ref { stroke:var(--ink); stroke-width:1.5; stroke-dasharray:4 3; }
 .chart .reflab { fill:var(--ink2); font-size:11px; }
 .tw { overflow-x:auto; }
@@ -75,7 +92,7 @@ tr.tot th, tr.tot td { font-weight:700; border-top:1px solid var(--axis); }
 <body>
 <main>
 <h1>생산·품질 일일 현황</h1>
-<p class="meta">기준일 <strong>2026-11-24</strong> · 생성 2026-12-14 14:14 · 열연 1~3라인</p>
+<p class="meta">기준일 <strong>2026-11-24</strong> · 생성 2026-12-14 14:23 · 열연 1~3라인</p>
 <p class="notice">⚠ 데이터 확인 필요 6건 — 해당 로트는 오류로 보고 아래 수치에서 제외했습니다 (맨 아래 목록 참조).</p>
 <div class="cards"><div class="card"><div class="clabel">전체 생산량</div><div class="cval">309.3톤</div><div class="csub">계획 319.9톤 · 집계 로트 13개</div></div><div class="card cardbad"><div class="clabel">달성률</div><div class="cval">96.7%</div><div class="csub">목표 97%</div></div><div class="card"><div class="clabel">합격률</div><div class="cval">100.0%</div><div class="csub">목표 97%</div></div><div class="card"><div class="clabel">불량률</div><div class="cval">2.29%</div><div class="csub">관리한계 5% · 불량중량÷생산량</div></div></div>
 
@@ -88,7 +105,7 @@ tr.tot th, tr.tot td { font-weight:700; border-top:1px solid var(--axis); }
 </section>
 
 <div class="charts">
-<section><h2>라인별 달성률</h2><svg viewBox="0 0 560 190" role="img" aria-label="라인별 달성률" class="chart">
+<section><h2>라인별 달성률</h2><p class="hint">막대에 마우스를 올리거나 Tab 키로 이동하면 상세가 보입니다.</p><svg viewBox="0 0 560 190" role="img" aria-label="라인별 달성률" class="chart">
 <line class="grid" x1="84.0" x2="84.0" y1="22" y2="164"/>
 <text class="tick" x="84.0" y="180" text-anchor="middle">0%</text>
 <line class="grid" x1="165.4" x2="165.4" y1="22" y2="164"/>
@@ -100,18 +117,18 @@ tr.tot th, tr.tot td { font-weight:700; border-top:1px solid var(--axis); }
 <line class="grid" x1="409.7" x2="409.7" y1="22" y2="164"/>
 <text class="tick" x="409.7" y="180" text-anchor="middle">100%</text>
 <text class="cat" x="74" y="44.0" text-anchor="end">열연1라인</text>
-<g class="mark"><title>열연1라인: 97.7%</title><rect class="hit" x="84" y="20" width="476" height="38"/><path class="bar" d="M84,28 H398.2608695652174 Q402.2608695652174,28 402.2608695652174,32 V46 Q402.2608695652174,50 398.2608695652174,50 H84 Z"/></g>
+<g class="mark" tabindex="0" data-tip="rate:열연1라인" aria-label="열연1라인 달성률 97.7%"><title>열연1라인 달성률 97.7%</title><rect class="hit" x="84" y="20" width="476" height="38"/><path class="bar" d="M84,28 H398.2608695652174 Q402.2608695652174,28 402.2608695652174,32 V46 Q402.2608695652174,50 398.2608695652174,50 H84 Z"/></g>
 <text class="val" x="408.2608695652174" y="44.0">97.7%</text>
 <text class="cat" x="74" y="88.0" text-anchor="end">열연2라인</text>
-<g class="mark bad"><title>열연2라인: 95.5% — 기준 이탈</title><rect class="hit" x="84" y="64" width="476" height="38"/><path class="bar" d="M84,72 H391.18109563119157 Q395.18109563119157,72 395.18109563119157,76 V90 Q395.18109563119157,94 391.18109563119157,94 H84 Z"/></g>
+<g class="mark bad" tabindex="0" data-tip="rate:열연2라인" aria-label="열연2라인 달성률 95.5% — 기준 이탈"><title>열연2라인 달성률 95.5% — 기준 이탈</title><rect class="hit" x="84" y="64" width="476" height="38"/><path class="bar" d="M84,72 H391.18109563119157 Q395.18109563119157,72 395.18109563119157,76 V90 Q395.18109563119157,94 391.18109563119157,94 H84 Z"/></g>
 <text class="val badtxt" x="401.18109563119157" y="88.0">95.5%  ⚠ 이탈</text>
 <text class="cat" x="74" y="132.0" text-anchor="end">열연3라인</text>
-<g class="mark"><title>열연3라인: 97.1%</title><rect class="hit" x="84" y="108" width="476" height="38"/><path class="bar" d="M84,116 H396.1151902000299 Q400.1151902000299,116 400.1151902000299,120 V134 Q400.1151902000299,138 396.1151902000299,138 H84 Z"/></g>
+<g class="mark" tabindex="0" data-tip="rate:열연3라인" aria-label="열연3라인 달성률 97.1%"><title>열연3라인 달성률 97.1%</title><rect class="hit" x="84" y="108" width="476" height="38"/><path class="bar" d="M84,116 H396.1151902000299 Q400.1151902000299,116 400.1151902000299,120 V134 Q400.1151902000299,138 396.1151902000299,138 H84 Z"/></g>
 <text class="val" x="406.1151902000299" y="132.0">97.1%</text>
 <line class="ref" x1="399.9" x2="399.9" y1="18" y2="164"/>
 <text class="reflab" x="399.9" y="14" text-anchor="middle">목표 97%</text>
 </svg></section>
-<section><h2>라인별 불량률</h2><svg viewBox="0 0 560 190" role="img" aria-label="라인별 불량률" class="chart">
+<section><h2>라인별 불량률</h2><p class="hint">막대에 마우스를 올리거나 Tab 키로 이동하면 상세가 보입니다.</p><svg viewBox="0 0 560 190" role="img" aria-label="라인별 불량률" class="chart">
 <line class="grid" x1="84.0" x2="84.0" y1="22" y2="164"/>
 <text class="tick" x="84.0" y="180" text-anchor="middle">0%</text>
 <line class="grid" x1="208.9" x2="208.9" y1="22" y2="164"/>
@@ -119,13 +136,13 @@ tr.tot th, tr.tot td { font-weight:700; border-top:1px solid var(--axis); }
 <line class="grid" x1="333.9" x2="333.9" y1="22" y2="164"/>
 <text class="tick" x="333.9" y="180" text-anchor="middle">4%</text>
 <text class="cat" x="74" y="44.0" text-anchor="end">열연1라인</text>
-<g class="mark"><title>열연1라인: 1.01%</title><rect class="hit" x="84" y="20" width="476" height="38"/><path class="bar" d="M84,28 H142.96835610588673 Q146.96835610588673,28 146.96835610588673,32 V46 Q146.96835610588673,50 142.96835610588673,50 H84 Z"/></g>
+<g class="mark" tabindex="0" data-tip="def:열연1라인" aria-label="열연1라인 불량률 1.01%"><title>열연1라인 불량률 1.01%</title><rect class="hit" x="84" y="20" width="476" height="38"/><path class="bar" d="M84,28 H142.96835610588673 Q146.96835610588673,28 146.96835610588673,32 V46 Q146.96835610588673,50 142.96835610588673,50 H84 Z"/></g>
 <text class="val" x="152.96835610588673" y="44.0">1.01%</text>
 <text class="cat" x="74" y="88.0" text-anchor="end">열연2라인</text>
-<g class="mark bad"><title>열연2라인: 5.09% — 기준 이탈</title><rect class="hit" x="84" y="64" width="476" height="38"/><path class="bar" d="M84,72 H398.2608695652174 Q402.2608695652174,72 402.2608695652174,76 V90 Q402.2608695652174,94 398.2608695652174,94 H84 Z"/></g>
+<g class="mark bad" tabindex="0" data-tip="def:열연2라인" aria-label="열연2라인 불량률 5.09% — 기준 이탈"><title>열연2라인 불량률 5.09% — 기준 이탈</title><rect class="hit" x="84" y="64" width="476" height="38"/><path class="bar" d="M84,72 H398.2608695652174 Q402.2608695652174,72 402.2608695652174,76 V90 Q402.2608695652174,94 398.2608695652174,94 H84 Z"/></g>
 <text class="val badtxt" x="408.2608695652174" y="88.0">5.09%  ⚠ 이탈</text>
 <text class="cat" x="74" y="132.0" text-anchor="end">열연3라인</text>
-<g class="mark"><title>열연3라인: 0.00%</title><rect class="hit" x="84" y="108" width="476" height="38"/><path class="bar" d="M84,116 H84.5 Q85,116 85,116.5 V137.5 Q85,138 84.5,138 H84 Z"/></g>
+<g class="mark" tabindex="0" data-tip="def:열연3라인" aria-label="열연3라인 불량률 0.00%"><title>열연3라인 불량률 0.00%</title><rect class="hit" x="84" y="108" width="476" height="38"/><path class="bar" d="M84,116 H84.5 Q85,116 85,116.5 V137.5 Q85,138 84.5,138 H84 Z"/></g>
 <text class="val" x="91" y="132.0">0.00%</text>
 <line class="ref" x1="396.3" x2="396.3" y1="18" y2="164"/>
 <text class="reflab" x="396.3" y="14" text-anchor="middle">한계 5%</text>
@@ -146,5 +163,75 @@ tr.tot th, tr.tot td { font-weight:700; border-top:1px solid var(--axis); }
 
 <p class="note">합격률 = 기준일 생산 로트 중 합격 ÷ 검사 로트(검사일이 다음 날이어도 포함) · 불량률 = 기준일 생산 로트의 불량중량 ÷ 생산량(불량 발생일이 다음 날이어도 포함) · 관리기준: 관리기준.xlsx</p>
 </main>
+<script type="application/json" id="tipdata">{"rate:열연1라인": {"head": "열연1라인 · 달성률", "value": "97.7%", "bad": false, "status": "목표 달성", "rows": [["목표 대비", "+0.7%p (목표 97%)"], ["생산량 / 계획량", "98.2톤 / 100.5톤"], ["계획 대비", "-2.3톤"], ["집계 로트", "4개 (오류 제외 2개)"]]}, "def:열연1라인": {"head": "열연1라인 · 불량률", "value": "1.01%", "bad": false, "status": "관리한계 이내", "rows": [["한계 대비", "-3.99%p (한계 5%)"], ["불량중량 / 생산량", "0.99톤 / 98.2톤"], ["불량 건수", "1건"], ["스크래치", "1건 · 0.99톤", 1]]}, "rate:열연2라인": {"head": "열연2라인 · 달성률", "value": "95.5%", "bad": true, "status": "⚠ 목표 미달", "rows": [["목표 대비", "-1.5%p (목표 97%)"], ["생산량 / 계획량", "119.5톤 / 125.1톤"], ["계획 대비", "-5.6톤"], ["집계 로트", "5개 (오류 제외 1개)"]]}, "def:열연2라인": {"head": "열연2라인 · 불량률", "value": "5.09%", "bad": true, "status": "⚠ 관리한계 초과", "rows": [["한계 대비", "+0.09%p (한계 5%)"], ["불량중량 / 생산량", "6.09톤 / 119.5톤"], ["불량 건수", "4건"], ["스크래치", "4건 · 6.09톤", 1]]}, "rate:열연3라인": {"head": "열연3라인 · 달성률", "value": "97.1%", "bad": false, "status": "목표 달성", "rows": [["목표 대비", "+0.1%p (목표 97%)"], ["생산량 / 계획량", "91.5톤 / 94.3톤"], ["계획 대비", "-2.8톤"], ["집계 로트", "4개 (오류 제외 2개)"]]}, "def:열연3라인": {"head": "열연3라인 · 불량률", "value": "0.00%", "bad": false, "status": "관리한계 이내", "rows": [["한계 대비", "-5.00%p (한계 5%)"], ["불량중량 / 생산량", "0.00톤 / 91.5톤"], ["불량 건수", "0건"]]}}</script>
+<script>
+(function () {
+  var src = document.getElementById('tipdata');
+  if (!src) return;
+  var data = JSON.parse(src.textContent);
+  var tip = document.createElement('div');
+  tip.className = 'tip';
+  tip.setAttribute('role', 'tooltip');
+  tip.id = 'chart-tip';
+  tip.hidden = true;
+  document.body.appendChild(tip);
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;   // 문구는 textContent 로만 넣는다
+    return e;
+  }
+  function fill(d) {
+    tip.textContent = '';
+    tip.appendChild(el('div', 'tv', d.value));
+    tip.appendChild(el('div', 'th', d.head));
+    tip.appendChild(el('div', 'ts' + (d.bad ? ' tsbad' : ''), d.status));
+    var dl = el('dl');
+    d.rows.forEach(function (r) {
+      dl.appendChild(el('dt', r[2] ? 'sub' : '', r[0]));
+      dl.appendChild(el('dd', r[2] ? 'sub' : '', r[1]));
+    });
+    tip.appendChild(dl);
+  }
+  function place(x, y) {
+    var pad = 14, w = tip.offsetWidth, h = tip.offsetHeight;
+    var left = x + pad, top = y + pad;
+    if (left + w > innerWidth - 8) left = x - w - pad;
+    if (top + h > innerHeight - 8) top = y - h - pad;
+    tip.style.left = Math.max(8, left) + 'px';
+    tip.style.top = Math.max(8, top) + 'px';
+  }
+  var cur = null;
+  function show(g, x, y) {
+    var d = data[g.getAttribute('data-tip')];
+    if (!d) return;
+    if (cur !== g) { fill(d); cur = g; }
+    tip.hidden = false;
+    place(x, y);
+  }
+  function hide() { tip.hidden = true; cur = null; }
+
+  document.querySelectorAll('.chart [data-tip]').forEach(function (g) {
+    var t = g.querySelector('title');
+    if (t) t.remove();                       // 브라우저 기본 툴팁과 겹치지 않게
+    g.setAttribute('aria-describedby', 'chart-tip');
+    function at(e) { show(g, e.clientX, e.clientY); }
+    g.addEventListener('pointermove', at);
+    g.addEventListener('pointerdown', at);
+    g.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') hide(); });
+    g.addEventListener('focus', function () {
+      var r = g.querySelector('.bar').getBoundingClientRect();
+      show(g, r.right, r.top);
+    });
+    g.addEventListener('blur', hide);
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') hide(); });
+  document.addEventListener('pointerdown', function (e) {
+    if (!e.target.closest || !e.target.closest('.chart [data-tip]')) hide();
+  });
+  addEventListener('scroll', hide, { passive: true });
+})();
+</script>
 </body>
 </html>
